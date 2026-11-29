@@ -1,0 +1,435 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>How Much Market</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout concept: one market stall in the middle (striped awning, shelf, hanging price tag),
+   a two-bubble dialogue under it, big tappable answer buttons below that. */
+:root{
+  --bg:#E8F4EE; --panel:#FFFFFF; --ink:#10302A; --muted:#4A675F; --line:#B7D3C8;
+  --accent:#D13A25; --on-accent:#FFFFFF;
+  --awn-a:#0E7C6B; --awn-b:#F7FBF9; --awn-edge:#0A5A4D;
+  --shelf:#FFF0CF; --wood:#B07A43; --tag:#FFD23F; --tag-ink:#3A2900;
+  --good:#17713C; --good-bg:#D8F3E4; --bad:#A92E1B; --bad-bg:#FBE1DB;
+  --bubble-shop:#FFE6E0; --bubble-shop-line:#F2B4A8;
+  --team-a:#D13A25; --team-b:#2F6FDE; --focus:#1B5EDB;
+  --display:'Baloo 2','Trebuchet MS','Arial Rounded MT Bold',system-ui,sans-serif;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --emoji:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1F1B; --panel:#172B26; --ink:#EAF5F0; --muted:#9DB8AE; --line:#2B4740;
+    --accent:#FF6A53; --on-accent:#1A0A07;
+    --awn-a:#1FA58F; --awn-b:#CFE6DD; --awn-edge:#147565;
+    --shelf:#22372F; --wood:#8F6236; --tag:#FFD23F; --tag-ink:#3A2900;
+    --good:#6FD99A; --good-bg:#17382A; --bad:#FF9A88; --bad-bg:#3E211B;
+    --bubble-shop:#3B2420; --bubble-shop-line:#6B3F37;
+    --team-a:#FF6A53; --team-b:#6FA0FF; --focus:#8FB6FF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1F1B; --panel:#172B26; --ink:#EAF5F0; --muted:#9DB8AE; --line:#2B4740;
+  --accent:#FF6A53; --on-accent:#1A0A07;
+  --awn-a:#1FA58F; --awn-b:#CFE6DD; --awn-edge:#147565;
+  --shelf:#22372F; --wood:#8F6236; --tag:#FFD23F; --tag-ink:#3A2900;
+  --good:#6FD99A; --good-bg:#17382A; --bad:#FF9A88; --bad-bg:#3E211B;
+  --bubble-shop:#3B2420; --bubble-shop-line:#6B3F37;
+  --team-a:#FF6A53; --team-b:#6FA0FF; --focus:#8FB6FF;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--body); font-size:17px; line-height:1.4;
+  padding-block:20px 32px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button{font:inherit;color:inherit}
+
+.wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.wrap>*{min-width:0}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,7vw,2.4rem);line-height:1;margin:0;text-wrap:balance}
+.sub{margin:4px 0 0;color:var(--muted);font-weight:700}
+.seg{display:flex;border:2px solid var(--line);border-radius:999px;background:var(--panel);padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* scoreboard */
+.score{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.round{display:flex;flex-direction:column;gap:6px;font-weight:800}
+.dots{display:flex;gap:5px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:transparent}
+.dot.done{background:var(--ink);border-color:var(--ink)}
+.dot.now{border-color:var(--accent);background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:800;font-variant-numeric:tabular-nums}
+.chip b{font-family:var(--display);font-size:1.25rem;line-height:1}
+.chip svg{width:22px;height:22px;flex:none}
+.chip.team::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--tc)}
+.chip.team.a{--tc:var(--team-a)}
+.chip.team.b{--tc:var(--team-b)}
+.chip.team.active{border-color:var(--tc);box-shadow:0 0 0 2px var(--tc)}
+.chip.pop{animation:pop .4s}
+.coin-bg{fill:var(--tag)} .coin-ring{fill:none;stroke:var(--tag-ink);stroke-width:1.5} .coin-t{fill:var(--tag-ink);font-family:var(--display);font-weight:800;font-size:13px}
+
+/* stall */
+.stall{position:relative}
+.awning{display:block;width:100%;height:auto;position:relative;z-index:2}
+.awning .a{fill:var(--awn-a)} .awning .b{fill:var(--awn-b)} .awning .edge{fill:var(--awn-edge)}
+.shelf{
+  position:relative;margin:-24px 2% 0;background:var(--shelf);border-radius:0 0 18px 18px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 12px;
+  padding:40px 16px 0;overflow:hidden;
+}
+.goods{display:flex;align-items:flex-end;gap:2px;padding-bottom:6px;min-height:5.2rem}
+.g{font-family:var(--emoji);font-size:clamp(3.2rem,14vw,4.8rem);line-height:1;animation:pop .35s both;animation-delay:calc(var(--i)*90ms)}
+.tag{
+  position:relative;align-self:start;margin:14px 8px 0 0;transform:rotate(3deg);transform-origin:50% 0;
+  background:var(--tag);color:var(--tag-ink);border-radius:12px;padding:20px 16px 8px;text-align:center;min-width:96px;
+  box-shadow:0 3px 0 rgba(0,0,0,.18);
+}
+.tag::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:40px;background:var(--tag-ink);opacity:.55;transform:translateX(-1px)}
+.tag::after{content:"";position:absolute;top:7px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--shelf);border:2px solid var(--tag-ink)}
+.tag-label{display:block;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.tag-price{display:block;font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
+.counter{grid-column:1/-1;height:16px;background:var(--wood);margin:0 -16px}
+
+/* dialogue */
+.talk{display:flex;flex-direction:column;gap:10px}
+.who{display:block;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.line{display:flex;flex-direction:column;max-width:92%}
+.line.you{align-self:flex-start}
+.line.shop{align-self:flex-end;align-items:flex-end}
+.bubble{
+  font-family:var(--display);font-weight:600;font-size:clamp(1.15rem,4.6vw,1.45rem);line-height:1.2;
+  border:2px solid var(--line);background:var(--panel);border-radius:18px;padding:10px 16px;min-width:5rem;
+}
+.you .bubble{border-bottom-left-radius:6px}
+.shop .bubble{border-bottom-right-radius:6px;background:var(--bubble-shop);border-color:var(--bubble-shop-line)}
+.bubble.pending{border-style:dashed;background:transparent;color:var(--muted)}
+.bubble.active{border-color:var(--accent)}
+
+/* choices */
+.step{margin:0 0 8px;font-weight:800}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.choice{
+  position:relative;min-height:64px;padding:12px 40px 12px 16px;border:2px solid var(--line);border-radius:16px;
+  background:var(--panel);color:var(--ink);cursor:pointer;text-align:left;
+  font-family:var(--display);font-weight:600;font-size:1.25rem;line-height:1.2;
+  box-shadow:0 3px 0 var(--line);
+}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.choice:disabled{cursor:default}
+.choice[disabled]:not(.correct):not(.wrong){opacity:.55}
+.choice.correct{background:var(--good-bg);border-color:var(--good);color:var(--good);box-shadow:0 3px 0 var(--good)}
+.choice.correct::after{content:"\2713";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:1.4rem}
+.choice.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);box-shadow:0 3px 0 var(--bad);animation:shake .35s}
+.choice.wrong::after{content:"\2715";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:1.2rem}
+
+.note{min-height:2.8em;margin:2px 0 0;font-weight:700;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:10px 22px;font-weight:800;font-size:1.05rem;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-family:var(--display);font-size:1.2rem;padding:8px 26px}
+.btn:hover{filter:brightness(1.06)}
+
+/* end */
+.end{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:24px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.end h2{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1;margin:0}
+.end p{margin:0;font-weight:700;font-size:1.1rem}
+.stars{display:flex;gap:8px}
+.stars svg{width:52px;height:52px}
+.star-on{fill:var(--tag);stroke:var(--tag-ink);stroke-width:2;stroke-linejoin:round}
+.star-off{fill:none;stroke:var(--line);stroke-width:2;stroke-linejoin:round}
+
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<main class="wrap">
+  <header class="top">
+    <div>
+      <h1>How Much Market</h1>
+      <p class="sub">Ask the price. Find the right answer.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Players">
+      <button type="button" id="mSolo" aria-pressed="true">Solo</button>
+      <button type="button" id="mTeams" aria-pressed="false">Two teams</button>
+    </div>
+  </header>
+
+  <section class="score" id="score" aria-label="Score"></section>
+
+  <section class="stall" aria-label="Market stall">
+    <svg class="awning" viewBox="0 0 640 66" aria-hidden="true">
+      <rect class="a" x="0" y="0" width="80" height="40"/><path class="a" d="M0 40a40 26 0 0 0 80 0Z"/>
+      <rect class="b" x="80" y="0" width="80" height="40"/><path class="b" d="M80 40a40 26 0 0 0 80 0Z"/>
+      <rect class="a" x="160" y="0" width="80" height="40"/><path class="a" d="M160 40a40 26 0 0 0 80 0Z"/>
+      <rect class="b" x="240" y="0" width="80" height="40"/><path class="b" d="M240 40a40 26 0 0 0 80 0Z"/>
+      <rect class="a" x="320" y="0" width="80" height="40"/><path class="a" d="M320 40a40 26 0 0 0 80 0Z"/>
+      <rect class="b" x="400" y="0" width="80" height="40"/><path class="b" d="M400 40a40 26 0 0 0 80 0Z"/>
+      <rect class="a" x="480" y="0" width="80" height="40"/><path class="a" d="M480 40a40 26 0 0 0 80 0Z"/>
+      <rect class="b" x="560" y="0" width="80" height="40"/><path class="b" d="M560 40a40 26 0 0 0 80 0Z"/>
+      <rect class="edge" x="0" y="0" width="640" height="7"/>
+    </svg>
+    <div class="shelf">
+      <div class="goods" id="goods" role="img" aria-label="1 tomato"><span class="g" style="--i:0" aria-hidden="true">&#127813;</span></div>
+      <div class="tag" id="tag" role="img" aria-label="Price: 13 dollars"><span class="tag-label">Price</span><span class="tag-price" id="tagPrice">$13</span></div>
+      <div class="counter"></div>
+    </div>
+  </section>
+
+  <div id="play" class="wrap" style="gap:12px">
+    <section class="talk" aria-live="polite">
+      <div class="line you"><span class="who">You (customer)</span><div class="bubble pending" id="bYou">&hellip;</div></div>
+      <div class="line shop"><span class="who">Shopkeeper</span><div class="bubble pending" id="bShop">&hellip;</div></div>
+    </section>
+
+    <div>
+      <p class="step" id="stepLabel"></p>
+      <div class="choices" id="choices" role="group" aria-labelledby="stepLabel"></div>
+      <p class="note" id="note" role="status"></p>
+    </div>
+
+    <div class="actions" id="actions" hidden>
+      <button type="button" class="btn" id="listen">Listen</button>
+      <button type="button" class="btn primary" id="next">Next customer</button>
+    </div>
+  </div>
+
+  <section class="end" id="end" hidden>
+    <h2>Market closed!</h2>
+    <div class="stars" id="stars"></div>
+    <p id="endText"></p>
+    <button type="button" class="btn primary" id="again">Play again</button>
+  </section>
+</main>
+
+<script>
+(function(){
+  var ITEMS=[
+    {s:'tomato',p:'tomatoes',e:'🍅'},{s:'apple',p:'apples',e:'🍎'},
+    {s:'banana',p:'bananas',e:'🍌'},{s:'carrot',p:'carrots',e:'🥕'},
+    {s:'potato',p:'potatoes',e:'🥔'},{s:'egg',p:'eggs',e:'🥚'},
+    {s:'orange',p:'oranges',e:'🍊'},{s:'lemon',p:'lemons',e:'🍋'},
+    {s:'pear',p:'pears',e:'🍐'},{s:'strawberry',p:'strawberries',e:'🍓'}
+  ];
+  var TOTAL=8;
+  var canSpeak=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
+  var S={mode:'solo',plan:[],r:0,step:1,coins:0,streak:0,team:[0,0],slipped:false,clean:true,token:0,you:'',shop:''};
+
+  function $(id){return document.getElementById(id)}
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function dollars(n){return n+(n===1?' dollar':' dollars')}
+  var ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  var TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  function words(n){if(n<20)return ONES[n];var t=Math.floor(n/10),o=n%10;return TENS[t]+(o?'-'+ONES[o]:'')}
+  function wDollars(n){return words(n)+(n===1?' dollar':' dollars')}
+  function qText(it,pl){return pl?'How much are the '+it.p+'?':'How much is the '+it.s+'?'}
+  function aText(pl,price){return (pl?'They’re ':'It’s ')+wDollars(price)+'.'}
+
+  function wrongPrice(p){
+    var near=[p-1,p+1,p-2,p+2].filter(function(v){return v>=2&&v<=20&&v!==p});
+    var special=(p>=13&&p<=19)?(p-10)*10:(p>=4&&p<=9)?p+10:null; /* thirteen/thirty, four/fourteen */
+    if(special!==null&&Math.random()<0.6)return special;
+    return near[rnd(near.length)];
+  }
+
+  function makePlan(){
+    var tomato=ITEMS[0];
+    var rest=shuffle(ITEMS.slice(1)).slice(0,TOTAL-2);
+    var kinds=shuffle([false,false,false,true,true,true]);
+    var pool=[];for(var v=2;v<=20;v++){if(v!==13&&v!==10)pool.push(v)}
+    var prices=shuffle(pool).slice(0,rest.length);
+    var plan=[{item:tomato,plural:false,price:13},{item:tomato,plural:true,price:10}];
+    rest.forEach(function(it,i){plan.push({item:it,plural:kinds[i],price:prices[i]})});
+    return plan;
+  }
+
+  var COIN='<svg viewBox="0 0 22 22" aria-hidden="true"><circle class="coin-bg" cx="11" cy="11" r="10"/><circle class="coin-ring" cx="11" cy="11" r="8"/><text class="coin-t" x="11" y="15.5" text-anchor="middle">$</text></svg>';
+
+  function renderScore(popTarget){
+    var dots='';
+    for(var i=0;i<TOTAL;i++){dots+='<span class="dot'+(i<S.r?' done':(i===S.r&&S.r<TOTAL?' now':''))+'"></span>'}
+    var shown=Math.min(S.r+1,TOTAL);
+    var head='<div class="round"><span>Round '+shown+' of '+TOTAL+(S.mode==='teams'&&S.r<TOTAL?' · '+(S.r%2===0?'Red':'Blue')+' team’s turn':'')+'</span><span class="dots" aria-hidden="true">'+dots+'</span></div>';
+    var chips;
+    if(S.mode==='solo'){
+      chips='<div class="chips"><span class="chip" id="chipCoins">'+COIN+'<b>'+S.coins+'</b> coins</span><span class="chip">Streak <b>'+S.streak+'</b></span></div>';
+    }else{
+      var turn=S.r%2;
+      chips='<div class="chips"><span class="chip team a'+(turn===0&&S.r<TOTAL?' active':'')+'" id="chipA">Red team <b>'+S.team[0]+'</b></span><span class="chip team b'+(turn===1&&S.r<TOTAL?' active':'')+'" id="chipB">Blue team <b>'+S.team[1]+'</b></span></div>';
+    }
+    $('score').innerHTML=head+chips;
+    if(popTarget){var el=$(popTarget);if(el)el.classList.add('pop')}
+  }
+
+  function setBubble(which,text,state){
+    var b=$(which==='you'?'bYou':'bShop');
+    b.textContent=text;
+    b.className='bubble'+(state?' '+state:'');
+  }
+  function note(t){$('note').textContent=t}
+
+  function renderChoices(list,handler){
+    var box=$('choices');box.innerHTML='';
+    list.forEach(function(o){
+      var b=document.createElement('button');
+      b.type='button';b.className='choice';b.textContent=o.text;
+      b.addEventListener('click',function(){handler(b,o)});
+      box.appendChild(b);
+    });
+  }
+  function lockChoices(){
+    Array.prototype.forEach.call(document.querySelectorAll('#choices .choice'),function(b){b.disabled=true});
+  }
+
+  function gain(){
+    if(S.slipped)return;
+    var target;
+    if(S.mode==='solo'){S.coins++;target='chipCoins'}
+    else{var t=S.r%2;S.team[t]++;target=t===0?'chipA':'chipB'}
+    renderScore(target);
+  }
+
+  function showRound(){
+    S.token++;S.step=1;S.slipped=false;S.clean=true;S.you='';S.shop='';
+    var cur=S.plan[S.r],it=cur.item,n=cur.plural?3:1;
+    var g='';for(var i=0;i<n;i++){g+='<span class="g" style="--i:'+i+'" aria-hidden="true">'+it.e+'</span>'}
+    var goods=$('goods');goods.innerHTML=g;
+    goods.setAttribute('aria-label',n+' '+(cur.plural?it.p:it.s));
+    $('tagPrice').textContent='$'+cur.price;
+    $('tag').setAttribute('aria-label','Price: '+dollars(cur.price));
+    setBubble('you','…','pending active');
+    setBubble('shop','…','pending');
+    $('actions').hidden=true;
+    $('end').hidden=true;$('play').hidden=false;
+    note('');
+    renderScore();
+    stepOne();
+  }
+
+  function stepOne(){
+    var cur=S.plan[S.r];
+    $('stepLabel').textContent='Step 1 · Look at the picture. Which question do you ask?';
+    var list=shuffle([
+      {text:qText(cur.item,false),ok:!cur.plural},
+      {text:qText(cur.item,true),ok:cur.plural}
+    ]);
+    renderChoices(list,pickQuestion);
+  }
+
+  function pickQuestion(b,o){
+    if(!o.ok){
+      b.classList.add('wrong');b.disabled=true;S.slipped=true;S.clean=false;
+      note('Not this one. Count the items: one → “is”, more than one → “are”.');
+      return;
+    }
+    lockChoices();b.classList.add('correct');
+    gain();
+    S.you=o.text;setBubble('you',o.text);
+    note(S.slipped?'Yes! Try to get it on the first try for a coin.':'Yes! +1 coin');
+    var t=S.token;
+    setTimeout(function(){if(t===S.token)stepTwo()},750);
+  }
+
+  function stepTwo(){
+    var cur=S.plan[S.r];
+    S.step=2;S.slipped=false;
+    $('stepLabel').textContent='Step 2 · The shopkeeper answers. Which answer is right?';
+    setBubble('shop','…','pending active');
+    var other=!cur.plural;
+    var list=shuffle([
+      {text:aText(cur.plural,cur.price),ok:true},
+      {text:aText(other,cur.price),ok:false,hint:'Count the items: one → “It’s”, more than one → “They’re”.'},
+      {text:aText(cur.plural,wrongPrice(cur.price)),ok:false,hint:'Look at the price tag again.'}
+    ]);
+    renderChoices(list,pickAnswer);
+    note('');
+  }
+
+  function pickAnswer(b,o){
+    if(!o.ok){
+      b.classList.add('wrong');b.disabled=true;S.slipped=true;S.clean=false;
+      note('Not this one. '+o.hint);
+      return;
+    }
+    lockChoices();b.classList.add('correct');
+    gain();
+    S.shop=o.text;setBubble('shop',o.text);
+    if(S.mode==='solo'){S.streak=S.clean?S.streak+1:0}
+    S.step=3;
+    renderScore();
+    note(S.clean?'Perfect round! Now say it out loud.':'Well done! Now say it out loud.');
+    $('stepLabel').textContent='Read the conversation together.';
+    $('next').textContent=(S.r+1>=TOTAL)?'See my score':'Next customer';
+    $('listen').hidden=!canSpeak;
+    $('actions').hidden=false;
+  }
+
+  function speak(lines){
+    if(!canSpeak)return;
+    try{
+      var ss=window.speechSynthesis;ss.cancel();
+      lines.forEach(function(t){var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.85;ss.speak(u)});
+    }catch(e){}
+  }
+
+  function star(on){
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon class="'+(on?'star-on':'star-off')+'" points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6"/></svg>';
+  }
+
+  function showEnd(){
+    S.token++;
+    $('play').hidden=true;$('end').hidden=false;
+    renderScore();
+    var stars=$('stars'),txt=$('endText');
+    if(S.mode==='solo'){
+      var max=TOTAL*2,ratio=S.coins/max,n=ratio>=0.85?3:(ratio>=0.6?2:1);
+      stars.hidden=false;stars.innerHTML=star(n>=1)+star(n>=2)+star(n>=3);
+      txt.textContent='You earned '+S.coins+' of '+max+' coins.';
+    }else{
+      stars.hidden=true;stars.innerHTML='';
+      var a=S.team[0],b=S.team[1];
+      txt.textContent=(a===b?'It’s a tie!':(a>b?'Red team wins!':'Blue team wins!'))+' Red '+a+', Blue '+b+'.';
+    }
+    $('again').focus({preventScroll:true});
+  }
+
+  function start(){
+    S.plan=makePlan();S.r=0;S.coins=0;S.streak=0;S.team=[0,0];
+    showRound();
+  }
+
+  function setMode(m){
+    S.mode=m;
+    $('mSolo').setAttribute('aria-pressed',m==='solo');
+    $('mTeams').setAttribute('aria-pressed',m==='teams');
+    start();
+  }
+
+  $('mSolo').addEventListener('click',function(){setMode('solo')});
+  $('mTeams').addEventListener('click',function(){setMode('teams')});
+  $('listen').addEventListener('click',function(){speak([S.you,S.shop])});
+  $('next').addEventListener('click',function(){
+    if(canSpeak){try{window.speechSynthesis.cancel()}catch(e){}}
+    S.r++;
+    if(S.r>=TOTAL)showEnd();else showRound();
+  });
+  $('again').addEventListener('click',start);
+
+  start();
+})();
+</script>
+
+</body></html>
